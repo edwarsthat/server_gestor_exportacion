@@ -97,12 +97,15 @@ export class SistemaRepository {
 
     static async get_sistema_habilitarInstancias_lotes() {
         try {
+            const queryNoBloqueados = { bloqueoHabilitar: {$ne: true}} //Jp
             const lotes = await LotesRepository.getLotes({
+                query: queryNoBloqueados,
                 sort: { fechaProceso: -1 },
                 select: { enf: 1, fecha_creacion: 1 },
                 limit: 200
             })
             const lotesMaquila = await LotesRepository.getLotesMaquila({
+                query: queryNoBloqueados,
                 sort: { fechaProceso: -1 },
                 select: { enf: 1, fecha_creacion: 1 },
                 limit: 100
@@ -132,10 +135,26 @@ export class SistemaRepository {
 
             await session.withTransaction(async () => {
 
+                 // 0. VALIDAR BLOQUEO (aprobado por comercial). Jp
+                const [loteActual] = await LotesHelper.obtener_lote_helper(
+                    { query: { _id: data.loteId } },
+                    { session }
+                );
+                if (loteActual?.bloqueadoHabilitar === true) {
+                    throw new SistemaLogicError(471, `El lote ${loteActual.enf} ya fue aprobado por comercial y está bloqueado para habilitar`)
+                }
+
+                // Si lo desbloquearon a mano (false), se vuelve a bloquear despues de habilitar. Jp
+                const updateLote = { finalizado: false };
+                if (loteActual?.bloqueadoHabilitar === false) {
+                    updateLote.bloqueadoHabilitar = true;
+                }
+
                 // 1. ACTUALIZAR LOTE.Jp
                 const lote = await LotesHelper.actualizar_lotes_helper(
                     { _id: data.loteId }, //esto se le agrego.loteId para que tome el id del lote.Jp
-                    { finalizado: false },
+                    // { finalizado: false },
+                    updateLote,
                     { action: "habilitarPredio", user: user, session }
                 );
                 await registrarPasoLog(log, "Lote actualizado", "Iniciado", new Date());
