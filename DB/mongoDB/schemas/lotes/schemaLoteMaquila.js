@@ -112,6 +112,7 @@ export const defineLoteMaquila = async (conn, AuditLog) => {
 
     const loteMaquilaSchema = new Schema({
         aprobacionComercial: { type: Boolean, default: false }, //es la aprobacion antes de enviarlo a contabilidad
+        bloqueoHabilitar: { type: Boolean }, //habilitar instancias (se pone al aprobar comercial). Sin default a proposito Jp
         aprobacionProduccion: { type: Boolean, default: false }, //es la aprobacion antes de aprobacion comercial
         calidad: calidadSchema,
         canastillas: { type: Number, default: 0 },

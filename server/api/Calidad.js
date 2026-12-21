@@ -553,7 +553,8 @@ export class CalidadRepository {
                 {
                     $set: {
                         aprobacionComercial: true,
-                        fecha_aprobacion_comercial: new Date()
+                        fecha_aprobacion_comercial: new Date(),
+                        bloqueoHabilitar: true
                     }
                 },
                 { returnDocument: 'after', user: user, action: action }
@@ -792,7 +793,8 @@ export class CalidadRepository {
                 {
                     $set: {
                         aprobacionComercial: true,
-                        fecha_aprobacion_comercial: new Date()
+                        fecha_aprobacion_comercial: new Date(),
+                        bloqueoHabilitar: true
                     }
                 },
                 { returnDocument: 'after', user: user._id, action: action }
